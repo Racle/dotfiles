@@ -46,7 +46,7 @@ stow default zsh albert tmux neovim ranger
 On server, use
 
 ```
-stow zsh-server
+stow server
 ```
 
 #### install zsh

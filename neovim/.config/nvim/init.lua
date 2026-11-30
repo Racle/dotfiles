@@ -1,7 +1,6 @@
 -- nvim config path to variable for windows support
 vim.cmd("let $NVIMPATH = fnamemodify($MYVIMRC, ':p:h')")
 local nvimrc = os.getenv("NVIMPATH")
-vim.fn.setenv("IS_SERVER", vim.fn.filereadable(os.getenv("NVIMPATH") .. "/server-init.vim"))
 
 -- settings
 vim.cmd("source" .. nvimrc .. "/general/settings.vim")
@@ -65,8 +64,6 @@ end
 -- load certain config after plugins
 require("general/settings-after")
 
--- server settings
-func.ServerfixCommandIfFileExists()
 vim.api.nvim_create_autocmd(
   "FileType",
   {

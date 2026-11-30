@@ -1,11 +1,5 @@
 local M = {}
 
-function M.ServerfixCommandIfFileExists()
-  if os.getenv("IS_SERVER") == "1" then
-    vim.keymap.set("n", "<leader>ä", ":source " .. os.getenv("NVIMPATH") .. "/server-init.vim<CR>", {silent = true, noremap = true})
-  end
-end
-
 function M.FormatStagedFiles()
   local git_root = vim.fn.systemlist("git rev-parse --show-toplevel")[1]
   if vim.v.shell_error ~= 0 then

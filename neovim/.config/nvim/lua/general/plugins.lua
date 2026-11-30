@@ -621,12 +621,6 @@ local plugins = {
 
 -- Gruvbox theme
 
--- if server-init exist then use it, else use the default
--- juicessh doesn't support gruvbox.nvim very well
-if os.getenv("IS_SERVER") == "1" then
-  table.insert(plugins, {"gruvbox-community/gruvbox", priority = 1000})
-else
-  table.insert(plugins, {"ellisonleao/gruvbox.nvim", priority = 1000})
-end
+table.insert(plugins, {"ellisonleao/gruvbox.nvim", priority = 1000})
 
 return require("lazy").setup(plugins)
