@@ -204,3 +204,6 @@ bindkey '^[[1;3C' forward-word
 
 # Aikido  safe-chain https://github.com/AikidoSec/safe-chain
 source ~/.safe-chain/scripts/init-posix.sh 2> /dev/null || echo "Aikido Safe-chain not installed"
+
+# opencode
+export PATH=/home/racle/.opencode/bin:$PATH
