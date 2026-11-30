@@ -278,7 +278,9 @@ local servers = {
 
 require("mason").setup()
 mason_lspconfig.setup {
-  ensure_installed = vim.tbl_keys(servers)
+  ensure_installed = vim.tbl_keys(servers),
+  -- copilot.lua starts its own copilot LSP (also used by sidekick NES); don't start a second one
+  automatic_enable = {exclude = {"copilot"}}
 }
 
 -- TODO disable this when sonarlint is added to mason-lspconfig
