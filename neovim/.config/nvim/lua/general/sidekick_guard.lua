@@ -114,7 +114,6 @@ function M.setup()
         if not agent or not vim.api.nvim_buf_is_valid(agent) or agent == buf then
           return
         end
-        local cursor = vim.api.nvim_win_get_cursor(win)
         vim.schedule(
           function()
             if busy or not vim.api.nvim_win_is_valid(win) or not vim.api.nvim_buf_is_valid(buf) then
@@ -123,6 +122,9 @@ function M.setup()
             if vim.api.nvim_win_get_buf(win) ~= buf then
               return
             end
+            -- read the cursor only now: pickers (e.g. Telescope live_grep) set it
+            -- after BufWinEnter, so reading it in the autocmd would give line 1
+            local cursor = vim.api.nvim_win_get_cursor(win)
             busy = true
             local ok, err =
               pcall(
