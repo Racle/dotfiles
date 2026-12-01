@@ -1,5 +1,11 @@
 os:
-  editCommand: 'floaterm'
+  # Outside Neovim: plain nvim. Inside ($NVIM set, e.g. floaterm): quit lazygit
+  # and let utils.lazygit_edit open the file in the previous regular window.
+  editPreset: 'nvim-remote'
+  edit: |-
+    f={{filename}}; [ -z "$NVIM" ] && (nvim -- "$f") || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote-expr "v:lua.require'utils'.lazygit_edit(\"$f\", 0)" >/dev/null)
+  editAtLine: |-
+    f={{filename}}; [ -z "$NVIM" ] && (nvim +{{line}} -- "$f") || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote-expr "v:lua.require'utils'.lazygit_edit(\"$f\", {{line}})" >/dev/null)
 git:
   pagers:
     - colorArg: never
