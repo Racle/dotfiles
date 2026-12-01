@@ -207,3 +207,41 @@ source ~/.safe-chain/scripts/init-posix.sh 2> /dev/null || echo "Aikido Safe-cha
 
 # opencode
 export PATH=/home/racle/.opencode/bin:$PATH
+
+# ocs: pick an OpenCode session from any project (newest activity first) and open it.
+# ● = running now. Reads OpenCode's internal DB (session_v2), so may break on upgrades.
+ocs() {
+  local db=~/.local/share/opencode/opencode.db sel id dir
+  sel=$(sqlite3 -separator $'\t' "file:$db?mode=ro" \
+    "select id, directory,
+            time_busy > coalesce(time_idle,0),
+            (strftime('%s','now') - time_updated/1000),
+            replace(directory, '$HOME', '~'),
+            coalesce(title,'')
+     from session_v2
+     where parent_id is null and time_archived is null
+     order by time_updated desc limit ${1:-500}" |
+    awk -F'\t' -v OFS='\t' '
+      function age(s) {
+        if (s < 60) return "now"
+        if (s < 3600) return int(s/60) "m"
+        if (s < 86400) return int(s/3600) "h"
+        if (s < 604800) return int(s/86400) "d"
+        return int(s/604800) "w"
+      }
+      {
+        st = $3 ? "\033[32m●\033[0m" : "\033[90m·\033[0m"
+        d = $5; if (length(d) > 40) d = "…" substr(d, length(d) - 38)
+        n = split(d, p, "/"); base = p[n]; pre = substr(d, 1, length(d) - length(base))
+        pad = sprintf("%" (40 - length(d)) "s", "")
+        printf "%s\t%s\t%s \033[33m%4s\033[0m  \033[90m%s\033[0;1;34m%s\033[0m%s  %s\n",
+          $1, $2, st, age($4), pre, base, pad, $6
+      }' |
+    fzf --ansi --delimiter=$'\t' --with-nth=3 --no-sort --reverse \
+        --height=60% --border=rounded --border-label=' OpenCode sessions ' \
+        --header='● running   ↵ open' --prompt='  ' --pointer='▶') || return
+  id=$(cut -f1 <<<"$sel")
+  dir=$(cut -f2 <<<"$sel")
+  cd "$dir" && opencode -s "$id"
+}
+
